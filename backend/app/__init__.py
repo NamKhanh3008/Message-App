@@ -1,0 +1,48 @@
+# app/__init__.py
+import os
+from flask import Flask
+from flask_jwt_extended import JWTManager
+from flask_caching import Cache
+from flask_cors import CORS
+from .db.database import db
+from flask_migrate import Migrate
+
+# Initialize extensions globally
+migrate=Migrate()
+jwt = JWTManager()
+cache = Cache(config={"CACHE_TYPE": "SimpleCache"})
+
+def create_app():
+    """
+    Create and configure a new Flask app instance
+    """
+    app = Flask(__name__)
+
+    # Load configuration from a Config class
+    app.config.from_object("config.Config")
+
+    # Enable CORS
+    cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": ["http://localhost:5173"]}},
+        supports_credentials=True
+    )
+
+    # Initialize extensions with the app
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
+    cache.init_app(app)
+
+    # ------------------------------------------------------------
+    # Placeholder for future routes and blueprints
+    # Example:
+    # from .routes.example_routes import example_bp
+    # app.register_blueprint(example_bp, url_prefix="/api/example")
+    # ------------------------------------------------------------
+    from .routes.auth_routes import auth_bp
+    app.register_blueprint(auth_bp)
+
+    print("### Flask app initialized successfully ###")
+    return app
