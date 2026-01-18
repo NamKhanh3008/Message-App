@@ -19,7 +19,7 @@ class Config:
     # 2. Security & API Keys
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
     DATABASE_URL = os.getenv("DATABASE_URL")
-    JWT_TOKEN_LOCATION = ["cookies"]
+    JWT_TOKEN_LOCATION = ["headers"]
     JWT_COOKIE_CSRF_PROTECT = False  # for simplicity on localhost
     JWT_COOKIE_SECURE = False  # True in production with HTTPS
     # Google OAuth

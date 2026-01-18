@@ -44,5 +44,11 @@ def create_app():
     from .routes.auth_routes import auth_bp
     app.register_blueprint(auth_bp)
 
+    from .routes.group_chat_routes import group_chat_bp
+    app.register_blueprint(group_chat_bp)
+
+    from .routes.message_routes import message_bp
+    app.register_blueprint(message_bp)
+
     print("### Flask app initialized successfully ###")
     return app

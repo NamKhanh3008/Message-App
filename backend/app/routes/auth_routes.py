@@ -66,6 +66,7 @@ def auth_callback():
     )
 
     frontend_url = current_app.config.get("FRONTEND_URL", "http://localhost:5173")
+    print(f"token: {access_token}")
     return redirect(f"{frontend_url}/login-success?token={access_token}")
 
 

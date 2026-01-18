@@ -7,20 +7,28 @@ import "./index.css";
 // Pages
 import Login from "./Login/LoginPage.jsx";
 import AuthRedirect from "./Login/AuthRedirect.jsx";
-import Dashboard from "./Pages/Dashboard.jsx"; // create this later
+import Chats from "./pages/Chats.jsx";
+
+// Context
+import { ChatProvider } from "./context/ChatContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Router>
       <Routes>
-        {/* Landing page shows login */}
+        {/* Public routes */}
         <Route path="/" element={<Login />} />
-
-        {/* OAuth callback page */}
         <Route path="/login-success" element={<AuthRedirect />} />
 
-        {/* Main app/dashboard */}
-        <Route path="/dashboard" element={<Dashboard />} />
+        {/* Protected app */}
+        <Route
+          path="/dashboard"
+          element={
+            <ChatProvider>
+              <Chats />
+            </ChatProvider>
+          }
+        />
       </Routes>
     </Router>
   </StrictMode>
