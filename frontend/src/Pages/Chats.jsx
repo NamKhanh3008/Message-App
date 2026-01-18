@@ -1,4 +1,5 @@
 import Sidebar from "@/features/sidebar/Sidebar";
+import ChatPanel from "@/features/chatPanel/ChatPanel";
 import TopBar from "@/components/TopBar";
 
 export default function Chats() {
@@ -7,10 +8,9 @@ export default function Chats() {
       <TopBar />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
-        <div className="flex-1 bg-white border-l border-gray-200 flex items-center justify-center text-gray-400">
-          <p>Select a chat to start messaging</p>
-        </div>
+        <ChatPanel />
       </div>
     </div>
   );
 }
+  

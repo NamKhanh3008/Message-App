@@ -29,12 +29,19 @@ def create_group_chat():
 @group_chat_bp.route("/<int:group_chat_id>/add-member", methods=["POST"])
 @jwt_required()
 def add_member(group_chat_id):
+    from ..models import User
+    
     data = request.json
-    user_id = data.get("user_id")
-    if not user_id:
-        return jsonify({"error": "user_id is required"}), 400
-
-    membership = GroupChatService.add_member(group_chat_id, user_id)
+    email = data.get("email")
+    if not email:
+        return jsonify({"error": "email is required"}), 400
+    
+    # Look up user by email
+    user = User.query.filter_by(email=email.lower()).first()
+    if not user:
+        return jsonify({"error": "User not found with this email"}), 404
+    
+    membership = GroupChatService.add_member(group_chat_id, user.id)
     return jsonify({"chat_id": membership.chat_id, "user_id": membership.user_id})
 
 

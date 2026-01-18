@@ -46,8 +46,8 @@ export default function Sidebar() {
           {groups.map(gc => <GroupNode key={gc.id} group={gc} />)}
         </div>
 
-        {/* Threads List - Visible when a group is selected */}
-        {selectedGroupId && !selectedChatId && (
+        {/* Threads List - Visible when a group is selected (always shown when group is selected) */}
+        {selectedGroupId && (
           <div className="p-2 space-y-1 mt-2">
             <div className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
               Threads
