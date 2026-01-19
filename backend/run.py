@@ -1,10 +1,10 @@
 # run.py
 from app import create_app, db
 
-app = create_app()
+app, socketio = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    socketio.run(app, debug=True, allow_unsafe_werkzeug=True)
 
 @app.shell_context_processor
 def make_shell_context():

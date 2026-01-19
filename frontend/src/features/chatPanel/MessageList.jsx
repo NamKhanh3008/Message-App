@@ -1,13 +1,17 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { getMessages } from "@/features/messages/api";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useSocket } from "@/hooks/useSocket";
 
-export default function MessageList({ gcId, chatId, refreshTrigger }) {
+export default function MessageList({ gcId, chatId }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const messagesEndRef = useRef(null);
   const { currentUser } = useCurrentUser();
+  
+  // Join WebSocket room for this group chat
+  const socket = useSocket(gcId);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -33,12 +37,27 @@ export default function MessageList({ gcId, chatId, refreshTrigger }) {
     fetchMessages();
   }, [fetchMessages]);
 
-  // Refresh when refreshTrigger changes (after sending message)
+  // Listen for new messages via WebSocket
   useEffect(() => {
-    if (refreshTrigger > 0) {
+    if (!socket || !gcId || !chatId) return;
+
+    const handleNewMessage = (messageData) => {
+      // Only add message if it belongs to the current chat thread
+      // Check if message should appear in current chat_id view
+      // For now, we'll add it and let the backend filtering handle it on next fetch
+      // Or we can check the chat_id if backend includes it in the message
+      
+      // For simplicity, refresh messages when we receive a new one
+      // In the future, we could filter by chat_id if backend provides it
       fetchMessages();
-    }
-  }, [refreshTrigger, fetchMessages]);
+    };
+
+    socket.on("new_message", handleNewMessage);
+
+    return () => {
+      socket.off("new_message", handleNewMessage);
+    };
+  }, [socket, gcId, chatId, fetchMessages]);
 
   useEffect(() => {
     scrollToBottom();

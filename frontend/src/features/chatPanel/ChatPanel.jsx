@@ -10,7 +10,6 @@ export default function ChatPanel() {
   const { selectedGroupId, selectedChatId } = useChatContext();
   const { group } = useGroup(selectedGroupId);
   const [mode, setMode] = useState("chat");
-  const [refreshTrigger, setRefreshTrigger] = useState(0); // To trigger MessageList refresh
 
   // Show empty state if no thread is selected (only check selectedChatId)
   if (!selectedChatId) {
@@ -23,11 +22,6 @@ export default function ChatPanel() {
 
   // Get the selected chat thread info
   const selectedChat = group?.chats?.find((chat) => chat.id === selectedChatId);
-
-  const handleMessageSent = () => {
-    // Trigger MessageList refresh by incrementing trigger
-    setRefreshTrigger((prev) => prev + 1);
-  };
 
   return (
     <div className="flex-1 bg-white border-l border-gray-200 flex flex-col h-full overflow-hidden">
@@ -42,14 +36,12 @@ export default function ChatPanel() {
           <MessageList 
             gcId={selectedGroupId}
             chatId={selectedChatId}
-            refreshTrigger={refreshTrigger}
           />
 
           <MessageInput 
             gcId={selectedGroupId}
             chatId={selectedChatId}
             chatType={selectedChat?.type}
-            onMessageSent={handleMessageSent}
           />
         </>
       ) : (

@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from ..services.message_service import MessageService
 from ..models import ChatMembership
@@ -56,6 +56,14 @@ def send_message(gc_id, chat_id):
             anonymous=anonymous,
             recipient_id=recipient_id
         )
+        
+        # Emit WebSocket event to all members of the group chat
+        from .. import socketio
+        
+        room = f"group_chat_{gc_id}"
+        socketio.emit('new_message', message, room=room)
+        print(f"Emitted new_message to room {room}")
+        
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 

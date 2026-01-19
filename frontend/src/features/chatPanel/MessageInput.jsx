@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendMessage as sendMessageAPI } from "@/features/messages/api";
 
-export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) {
+export default function MessageInput({ gcId, chatId, chatType }) {
   const [text, setText] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -21,7 +21,7 @@ export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) 
       await sendMessageAPI(gcId, chatId, text.trim(), anonymous, recipientId);
       setText("");
       setAnonymous(false);
-      onMessageSent?.(); // Trigger refresh in MessageList
+      // MessageList will receive new message via WebSocket automatically
     } catch (err) {
       setError(err.response?.data?.error || "Failed to send message");
     } finally {

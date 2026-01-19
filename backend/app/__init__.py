@@ -4,6 +4,7 @@ from flask import Flask
 from flask_jwt_extended import JWTManager
 from flask_caching import Cache
 from flask_cors import CORS
+from flask_socketio import SocketIO
 from .db.database import db
 from flask_migrate import Migrate
 
@@ -11,6 +12,7 @@ from flask_migrate import Migrate
 migrate=Migrate()
 jwt = JWTManager()
 cache = Cache(config={"CACHE_TYPE": "SimpleCache"})
+socketio = SocketIO(cors_allowed_origins=["http://localhost:5173"], async_mode='threading')
 
 def create_app():
     """
@@ -50,5 +52,12 @@ def create_app():
     from .routes.message_routes import message_bp
     app.register_blueprint(message_bp)
 
+    # Initialize SocketIO with the app
+    socketio.init_app(app)
+    
+    # Register socket handlers
+    from .sockets.message_socket import register_socket_handlers
+    register_socket_handlers(socketio)
+
     print("### Flask app initialized successfully ###")
-    return app
+    return app, socketio
