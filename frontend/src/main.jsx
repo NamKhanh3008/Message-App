@@ -7,7 +7,7 @@ import "./index.css";
 // Pages
 import Login from "./Login/LoginPage.jsx";
 import AuthRedirect from "./Login/AuthRedirect.jsx";
-import Chats from "./pages/Chats.jsx";
+import Chats from "./Pages/Chats.jsx";
 
 // Context
 import { ChatProvider } from "./context/ChatContext.jsx";
