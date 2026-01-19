@@ -24,11 +24,8 @@ def create_app():
 
     # CORS
     cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
-    CORS(
-        app,
-        resources={r"/api/*": {"origins": cors_origins}},
-        supports_credentials=True
-    )
+    CORS(app, origins=cors_origins, supports_credentials=True)
+
 
     # Extensions
     db.init_app(app)
