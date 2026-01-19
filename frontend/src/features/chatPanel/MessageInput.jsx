@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendMessage as sendMessageAPI } from "@/features/messages/api";
 
-export default function MessageInput({ gcId, chatId, chatType }) {
+export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) {
   const [text, setText] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -18,10 +18,16 @@ export default function MessageInput({ gcId, chatId, chatType }) {
       // For general thread: anonymous can be true or false
       const recipientId = chatType === "general" ? null : undefined;
       
-      await sendMessageAPI(gcId, chatId, text.trim(), anonymous, recipientId);
+      const message = await sendMessageAPI(gcId, chatId, text.trim(), anonymous, recipientId);
+      
+      // Optimistically add message immediately (before WebSocket)
+      if (onMessageSent && message) {
+        onMessageSent(message);
+      }
+      
       setText("");
       setAnonymous(false);
-      // MessageList will receive new message via WebSocket automatically
+      // MessageList will also receive new message via WebSocket as backup
     } catch (err) {
       setError(err.response?.data?.error || "Failed to send message");
     } finally {

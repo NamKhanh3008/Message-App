@@ -55,6 +55,16 @@ def get_group_chat(group_chat_id):
     return jsonify(group_chat_json)
 
 
+@group_chat_bp.route("/<int:group_chat_id>/members", methods=["GET"])
+@jwt_required()
+def get_group_members(group_chat_id):
+    viewer_id = get_jwt_identity()
+    members = GroupChatService.get_group_members(group_chat_id, viewer_id)
+    if members is None:
+        return jsonify({"error": "Group chat not found or not a member"}), 404
+    return jsonify(members)
+
+
 
 @group_chat_bp.route("/<int:group_chat_id>", methods=["DELETE"])
 @jwt_required()

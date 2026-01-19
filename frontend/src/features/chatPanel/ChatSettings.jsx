@@ -1,7 +1,7 @@
 import { useState } from "react";
 import AddMemberModal from "./AddMemberModal";
 
-export default function ChatSettings({ group, onBack }) {
+export default function ChatSettings({ group, onBack, onViewMembers }) {
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
 
   const handleAddMemberSuccess = () => {
@@ -42,6 +42,7 @@ export default function ChatSettings({ group, onBack }) {
                   ➕ Add Member
                 </button>
                 <button
+                  onClick={onViewMembers}
                   className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium border border-gray-300 text-left"
                 >
                   👥 View Members

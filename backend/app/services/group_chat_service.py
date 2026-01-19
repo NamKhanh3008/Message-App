@@ -171,6 +171,38 @@ class GroupChatService:
 
 
     @staticmethod
+    def get_group_members(gc_id, viewer_id):
+        """
+        Get all members of a group chat.
+        - gc_id: The main group chat ID
+        - viewer_id: The user requesting the members (must be a member)
+        Returns list of members with id, name, email.
+        """
+        # Verify viewer is a member
+        if not ChatMembership.user_in_group_chat(viewer_id, gc_id):
+            return None
+        
+        # Get the main group chat
+        gc = Chat.query.get(gc_id)
+        if not gc:
+            return None
+        
+        # Get all memberships for the main GC
+        memberships = ChatMembership.query.filter_by(chat_id=gc_id).all()
+        
+        # Return member info
+        members = []
+        for membership in memberships:
+            user = membership.user
+            members.append({
+                "id": user.id,
+                "name": user.name,
+                "email": user.email
+            })
+        
+        return members
+
+    @staticmethod
     def delete_group_chat(group_chat_id):
         """
         Delete a group chat and all its chats

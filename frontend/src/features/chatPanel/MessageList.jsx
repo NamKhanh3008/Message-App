@@ -3,7 +3,7 @@ import { getMessages } from "@/features/messages/api";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useSocket } from "@/hooks/useSocket";
 
-export default function MessageList({ gcId, chatId }) {
+export default function MessageList({ gcId, chatId, onAddMessage }) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,7 +25,9 @@ export default function MessageList({ gcId, chatId }) {
 
     try {
       const data = await getMessages(gcId, chatId);
-      setMessages(data.messages || []);
+      // Filter out any null/undefined messages to prevent errors
+      const validMessages = (data.messages || []).filter((msg) => msg && msg.id);
+      setMessages(validMessages);
     } catch (err) {
       setError(err.response?.data?.error || "Failed to load messages");
     } finally {
@@ -37,19 +39,48 @@ export default function MessageList({ gcId, chatId }) {
     fetchMessages();
   }, [fetchMessages]);
 
+  // Add a message directly to state (for optimistic updates)
+  const addMessage = useCallback((newMessage) => {
+    // Validate newMessage before processing
+    if (!newMessage || !newMessage.id) {
+      console.warn("Invalid message received:", newMessage);
+      return;
+    }
+
+    setMessages((prev) => {
+      // Filter out any null/undefined messages and check for duplicates
+      const validPrev = prev.filter((msg) => msg && msg.id);
+      
+      // Check if message already exists (avoid duplicates)
+      if (validPrev.some((msg) => msg.id === newMessage.id)) {
+        return prev; // Return original to maintain reference if no change
+      }
+      
+      // Add new message and sort by created_at
+      const updated = [...validPrev, newMessage];
+      return updated.sort((a, b) => {
+        const dateA = a.created_at ? new Date(a.created_at) : new Date(0);
+        const dateB = b.created_at ? new Date(b.created_at) : new Date(0);
+        return dateA - dateB;
+      });
+    });
+  }, []);
+
+  // Expose addMessage to parent component
+  useEffect(() => {
+    if (typeof onAddMessage === 'function') {
+      onAddMessage(addMessage);
+    }
+  }, [addMessage, onAddMessage]);
+
   // Listen for new messages via WebSocket
   useEffect(() => {
     if (!socket || !gcId || !chatId) return;
 
     const handleNewMessage = (messageData) => {
-      // Only add message if it belongs to the current chat thread
-      // Check if message should appear in current chat_id view
-      // For now, we'll add it and let the backend filtering handle it on next fetch
-      // Or we can check the chat_id if backend includes it in the message
-      
-      // For simplicity, refresh messages when we receive a new one
-      // In the future, we could filter by chat_id if backend provides it
-      fetchMessages();
+      // Add message directly to state instead of refetching
+      // This provides instant updates without reload
+      addMessage(messageData);
     };
 
     socket.on("new_message", handleNewMessage);
@@ -57,7 +88,7 @@ export default function MessageList({ gcId, chatId }) {
     return () => {
       socket.off("new_message", handleNewMessage);
     };
-  }, [socket, gcId, chatId, fetchMessages]);
+  }, [socket, gcId, chatId, addMessage]);
 
   useEffect(() => {
     scrollToBottom();
@@ -110,8 +141,10 @@ export default function MessageList({ gcId, chatId }) {
           No messages yet. Start the conversation!
         </div>
       ) : (
-        messages.map((message) => {
-          const isMine = isCurrentUser(message);
+        messages
+          .filter((message) => message && message.id) // Filter out any null/undefined messages
+          .map((message) => {
+            const isMine = isCurrentUser(message);
           
           return (
             <div
@@ -168,4 +201,3 @@ export default function MessageList({ gcId, chatId }) {
     </div>
   );
 }
-  

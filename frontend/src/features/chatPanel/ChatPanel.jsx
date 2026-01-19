@@ -5,11 +5,13 @@ import ChatTopBar from "./ChatTopBar";
 import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 import ChatSettings from "./ChatSettings";
+import MembersView from "./MembersView";
 
 export default function ChatPanel() {
   const { selectedGroupId, selectedChatId } = useChatContext();
   const { group } = useGroup(selectedGroupId);
-  const [mode, setMode] = useState("chat");
+  const [mode, setMode] = useState("chat"); // "chat", "settings", "members"
+  const [addMessageFn, setAddMessageFn] = useState(null);
 
   // Show empty state if no thread is selected (only check selectedChatId)
   if (!selectedChatId) {
@@ -36,18 +38,31 @@ export default function ChatPanel() {
           <MessageList 
             gcId={selectedGroupId}
             chatId={selectedChatId}
+            onAddMessage={setAddMessageFn}
           />
 
           <MessageInput 
             gcId={selectedGroupId}
             chatId={selectedChatId}
             chatType={selectedChat?.type}
+            onMessageSent={(message) => {
+              // Optimistically add message immediately (before WebSocket)
+              if (addMessageFn) {
+                addMessageFn(message);
+              }
+            }}
           />
         </>
-      ) : (
+      ) : mode === "settings" ? (
         <ChatSettings
           group={group}
           onBack={() => setMode("chat")}
+          onViewMembers={() => setMode("members")}
+        />
+      ) : (
+        <MembersView
+          group={group}
+          onBack={() => setMode("settings")}
         />
       )}
     </div>
