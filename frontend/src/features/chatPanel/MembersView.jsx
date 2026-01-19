@@ -27,22 +27,22 @@ export default function MembersView({ group, onBack }) {
   return (
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
-        <div className="flex items-center gap-4">
+      <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 shadow-sm">
+        <div className="flex items-center gap-3 md:gap-4">
           <button
             onClick={onBack}
-            className="px-3 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors font-medium border border-gray-300"
+            className="px-3 py-2.5 md:py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors font-medium border border-gray-300 min-h-[44px] md:min-h-0"
           >
             ← Back
           </button>
-          <h3 className="text-lg font-semibold text-gray-800">
+          <h3 className="text-base md:text-lg font-semibold text-gray-800 truncate">
             Members - {group?.name}
           </h3>
         </div>
       </div>
 
       {/* Members List */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4">
         {loading ? (
           <div className="flex items-center justify-center py-8">
             <p className="text-gray-400 text-sm">Loading members...</p>
@@ -63,15 +63,15 @@ export default function MembersView({ group, onBack }) {
               return (
                 <div
                   key={member.id}
-                  className={`flex items-center gap-4 p-4 rounded-lg border ${
+                  className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-lg border min-h-[60px] md:min-h-0 ${
                     isCurrentUserMember
                       ? "bg-blue-50 border-blue-200"
                       : "bg-gray-50 border-gray-200"
                   }`}
                 >
                   {/* Avatar */}
-                  <div className={`shrink-0 w-12 h-12 rounded-full ${getUserColor(member.id)} flex items-center justify-center text-white font-semibold`}>
-                    <span className="text-base">{getInitials(member.name)}</span>
+                  <div className={`shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full ${getUserColor(member.id)} flex items-center justify-center text-white font-semibold`}>
+                    <span className="text-sm md:text-base">{getInitials(member.name)}</span>
                   </div>
                   
                   {/* Member Info */}

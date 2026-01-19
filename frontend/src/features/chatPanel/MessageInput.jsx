@@ -46,7 +46,7 @@ export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) 
   const showAnonymousToggle = chatType === "general";
 
   return (
-    <div className="bg-white border-t border-gray-200 px-6 py-4">
+    <div className="bg-white border-t border-gray-200 px-4 md:px-6 py-3 md:py-4">
       {error && (
         <p className="text-red-500 text-sm mb-2">{error}</p>
       )}
@@ -58,16 +58,16 @@ export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) 
             id="anonymous-toggle"
             checked={anonymous}
             onChange={(e) => setAnonymous(e.target.checked)}
-            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            className="w-5 h-5 md:w-4 md:h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
             disabled={loading}
           />
-          <label htmlFor="anonymous-toggle" className="text-sm text-gray-700 cursor-pointer">
+          <label htmlFor="anonymous-toggle" className="text-sm md:text-sm text-gray-700 cursor-pointer">
             Send anonymously
           </label>
         </div>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex gap-2 md:gap-3">
         <input
           type="text"
           placeholder="Type a message..."
@@ -75,12 +75,12 @@ export default function MessageInput({ gcId, chatId, chatType, onMessageSent }) 
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={loading}
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+          className="flex-1 px-4 py-3 md:py-2 text-base md:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
         />
         <button 
           onClick={sendMessage}
           disabled={loading || !text.trim()}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-5 md:px-6 py-3 md:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base min-w-[70px] md:min-w-0"
         >
           {loading ? "Sending..." : "Send"}
         </button>

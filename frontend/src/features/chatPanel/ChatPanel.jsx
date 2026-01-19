@@ -8,7 +8,7 @@ import ChatSettings from "./ChatSettings";
 import MembersView from "./MembersView";
 
 export default function ChatPanel() {
-  const { selectedGroupId, selectedChatId } = useChatContext();
+  const { selectedGroupId, selectedChatId, setMobileSidebarOpen } = useChatContext();
   const { group } = useGroup(selectedGroupId);
   const [mode, setMode] = useState("chat"); // "chat", "settings", "members"
   const [addMessageFn, setAddMessageFn] = useState(null);
@@ -16,8 +16,8 @@ export default function ChatPanel() {
   // Show empty state if no thread is selected (only check selectedChatId)
   if (!selectedChatId) {
     return (
-      <div className="flex-1 bg-white border-l border-gray-200 flex items-center justify-center text-gray-400">
-        <p>Select a thread to start messaging</p>
+      <div className="flex-1 bg-white border-l border-gray-200 flex items-center justify-center text-gray-400 px-4">
+        <p className="text-sm md:text-base text-center">Select a thread to start messaging</p>
       </div>
     );
   }

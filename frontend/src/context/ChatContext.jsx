@@ -7,6 +7,7 @@ export function ChatProvider({ children }) {
     const [groups, setGroups] = useState([]);
     const [selectedGroupId, setSelectedGroupId] = useState(null);
     const [selectedChatId, setSelectedChatId] = useState(null);
+    const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   
     useEffect(() => {
       const hydrate = async () => {
@@ -30,11 +31,13 @@ export function ChatProvider({ children }) {
           groups,
           selectedGroupId,
           selectedChatId,
-          activeGroup,           // 👈 ADD THIS
+          activeGroup,
           setSelectedGroupId,
           setSelectedChatId,
           addGroup,
           setGroups,
+          mobileSidebarOpen,
+          setMobileSidebarOpen,
         }}
       >
         {children}
