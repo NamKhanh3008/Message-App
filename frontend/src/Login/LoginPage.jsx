@@ -28,7 +28,6 @@ const GoogleIcon = () => (
 
 export default function Login() {
   const { loginWithGoogle } = useLogin();
-console.log("API_BASE:", import.meta.env.VITE_API_BASE_URL);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F9F9F9]">

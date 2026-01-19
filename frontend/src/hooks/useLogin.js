@@ -1,7 +1,11 @@
 export function useLogin() {
-  const API_BASE = 'http://127.0.0.1:5000';
+  // Get backend URL - prefer VITE_BACKEND_URL, fallback to VITE_API_BASE_URL without /api, or default
+  const backendUrl = import.meta.env.VITE_BACKEND_URL 
+    || import.meta.env.VITE_API_BASE_URL?.replace('/api', '') 
+    || 'http://localhost:5000';
+  
   const loginWithGoogle = () => {
-    window.location.href = `${API_BASE}/api/auth/login`;
+    window.location.href = `${backendUrl}/api/auth/login`;
   };
 
   return {
